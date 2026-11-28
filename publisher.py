@@ -70,7 +70,12 @@ def publish_facebook_reel():
         timeout=60
     )
 
-    start_response.raise_for_status()
+    if not start_response.ok:
+        print("\nMETA API ERROR")
+        print("Status:", start_response.status_code)
+        print("Response:", start_response.text)
+
+        raise RuntimeError("Facebook upload session creation failed.")
 
     start_data = start_response.json()
 
@@ -100,7 +105,9 @@ def publish_facebook_reel():
             timeout=600
         )
 
-    upload_response.raise_for_status()
+    if not upload_response.ok:
+        print("UPLOAD ERROR:", upload_response.text)
+        raise RuntimeError("Facebook video upload failed.")
 
     upload_data = upload_response.json()
 
@@ -126,7 +133,9 @@ def publish_facebook_reel():
         timeout=120
     )
 
-    finish_response.raise_for_status()
+    if not finish_response.ok:
+        print("PUBLISH ERROR:", finish_response.text)
+        raise RuntimeError("Facebook Reel publishing failed.")
 
     finish_data = finish_response.json()
 

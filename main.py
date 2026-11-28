@@ -2,18 +2,12 @@
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 from pathlib import Path
-import random
-import json
 import textwrap
 
 from manim import *
-from quotes import TIME_QUOTES
 from quote_manager import get_daily_quote
 
-quote_data = get_daily_quote()
 
-quote = quote_data["quote"]
-author = quote_data["author"]
 
 #manim -p main.py YearProgress
 # ==========================================
@@ -76,45 +70,6 @@ def calculate_year_progress(target_date):
     return day_number, total_days, percentage
 
 
-# ==========================================
-# QUOTATION MANAGER
-# ==========================================
-
-
-def get_random_quote():
-
-    history_file = HISTORY_FILE
-    today = date.today()
-
-    history = {}
-
-    if history_file.exists():
-        with open(history_file, "r", encoding="utf-8") as f:
-            history = json.load(f)
-
-    # Keep only quotations used within the last 10 days
-    history = {
-        quote_id: used_date
-        for quote_id, used_date in history.items()
-        if (today - date.fromisoformat(used_date)).days < 10
-    }
-
-    # Exclude recently used quotations
-    available = [
-        q for q in TIME_QUOTES
-        if str(q["id"]) not in history
-    ]
-
-    selected = random.choice(available)
-
-    history[str(selected["id"])] = today.isoformat()
-
-    with open(history_file, "w", encoding="utf-8") as f:
-        json.dump(history, f, indent=4)
-
-    return selected
-
-
 
 # ==========================================
 # MAIN ANIMATION
@@ -133,7 +88,7 @@ class YearProgress(Scene):
         )
 
         # Select a unique quotation
-        quote = get_random_quote()
+        quote = get_daily_quote()
 
         # ==================================
         # YEAR TITLE

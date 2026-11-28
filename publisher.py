@@ -12,13 +12,12 @@ import requests
 
 GRAPH_VERSION = "v27.0"
 
-PAGE_ID = os.getenv("FB_PAGE_ID")
-ACCESS_TOKEN = os.getenv("FB_PAGE_ACCESS_TOKEN")
+PAGE_ID = os.getenv("META_PAGE_ID")
+ACCESS_TOKEN = os.getenv("META_PAGE_ACCESS_TOKEN")
 
 BASE_DIR = Path(__file__).resolve().parent
 
-VIDEO_PATH = BASE_DIR / "media" / "videos" / "main" / "1080p30" / "YearProgress.mp4"
-
+VIDEO_PATH = BASE_DIR / "media" / "videos" / "main" / "1920p30" / "YearProgress.mp4"
 CAPTION = (
     "Another day has passed. "
     "Make your time count.\n\n"
@@ -33,10 +32,10 @@ CAPTION = (
 def validate_configuration():
 
     if not PAGE_ID:
-        raise RuntimeError("FB_PAGE_ID is missing.")
+        raise RuntimeError("META_PAGE_ID is missing.")
 
     if not ACCESS_TOKEN:
-        raise RuntimeError("FB_PAGE_ACCESS_TOKEN is missing.")
+        raise RuntimeError("META_PAGE_ACCESS_TOKEN is missing.")
 
     if not VIDEO_PATH.exists():
         raise FileNotFoundError(

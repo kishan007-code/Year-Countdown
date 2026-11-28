@@ -58,7 +58,7 @@ jobs:
           python publisher.py
 
       - name: Save quotation history
-        if: always()
+        if: success()
         run: |
           if [ -f quote_state.json ]; then
             git config user.name "github-actions[bot]"

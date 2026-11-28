@@ -1,6 +1,6 @@
 
 import os
-import time
+import json
 from pathlib import Path
 
 import requests
@@ -18,6 +18,7 @@ ACCESS_TOKEN = os.getenv("META_PAGE_ACCESS_TOKEN")
 BASE_DIR = Path(__file__).resolve().parent
 
 VIDEO_PATH = BASE_DIR / "media" / "videos" / "main" / "1920p30" / "YearProgress.mp4"
+
 CAPTION = (
     "Another day has passed. "
     "Make your time count.\n\n"
@@ -58,9 +59,7 @@ def publish_facebook_reel():
 
     print("Starting Facebook Reel upload...")
 
-    # --------------------------------------
     # STEP 1: CREATE UPLOAD SESSION
-    # --------------------------------------
 
     start_response = requests.post(
         graph_url,
@@ -81,9 +80,7 @@ def publish_facebook_reel():
     print("Upload session created.")
     print("Video ID:", video_id)
 
-    # --------------------------------------
     # STEP 2: UPLOAD VIDEO
-    # --------------------------------------
 
     file_size = VIDEO_PATH.stat().st_size
 
@@ -114,9 +111,7 @@ def publish_facebook_reel():
 
     print("Video uploaded successfully.")
 
-    # --------------------------------------
     # STEP 3: PUBLISH REEL
-    # --------------------------------------
 
     finish_response = requests.post(
         graph_url,
@@ -140,10 +135,34 @@ def publish_facebook_reel():
             f"Facebook publishing failed: {finish_data}"
         )
 
-    print("Facebook Reel submitted successfully!")
-    print("Video ID:", video_id)
+    # STEP 4: RECORD PUBLISHING DETAILS
 
-    return video_id
+    post_id = finish_data.get("post_id")
+
+    print("\n========== PUBLISHING REPORT ==========")
+
+    print("Publishing successful!")
+    print("Page ID:", PAGE_ID)
+    print("Video ID:", video_id)
+    print("Post ID:", post_id or "Not returned by Meta")
+
+    print("\nMeta FINISH response:")
+
+    print(
+        json.dumps(
+            finish_data,
+            indent=4,
+            ensure_ascii=False
+        )
+    )
+
+    print("=======================================\n")
+
+    return {
+        "video_id": video_id,
+        "post_id": post_id,
+        "response": finish_data
+    }
 
 
 # ==========================================
